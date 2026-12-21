@@ -1,0 +1,206 @@
+[
+  {
+    "updatedAt": "2026-11-30T03:55:16.000Z",
+    "createdAt": "2026-11-30T03:38:58.584Z",
+    "id": "dFF05YElNPdZ3cRK",
+    "name": "01-classify-rule",
+    "description": null,
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          0,
+          0
+        ],
+        "id": "bbc0df3a-129e-4f86-b032-3a213c0c165c",
+        "name": "When clicking ‘Execute workflow’"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "e51f2327-d16a-4d9e-a30a-c3d9f110c557",
+                "name": "message",
+                "value": "ของยังไม่ได้รับเลย",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.5,
+        "position": [
+          224,
+          0
+        ],
+        "id": "6125f899-3600-4fa6-a784-ccecda679be5",
+        "name": "Edit Fields"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 4
+            },
+            "conditions": [
+              {
+                "id": "5e8f0693-dd49-45fc-b564-1ca987a31245",
+                "leftValue": "={{ $json.message }}",
+                "rightValue": "ไม่ได้",
+                "operator": {
+                  "type": "string",
+                  "operation": "contains"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.4,
+        "position": [
+          464,
+          0
+        ],
+        "id": "b6adb17e-625e-40d7-9a1a-34cb609c4ca3",
+        "name": "If"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "56716f53-3910-4f0a-a617-058210bfd989",
+                "name": "category",
+                "value": "ร้องเรียน",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.5,
+        "position": [
+          640,
+          -80
+        ],
+        "id": "13f4db6c-235b-4f23-ab93-47472bdf9adb",
+        "name": "Edit Fields1"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "63db5295-95d1-4e5d-b55f-7c8ab8170b7d",
+                "name": "category",
+                "value": "อื่น ๆ",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.5,
+        "position": [
+          640,
+          96
+        ],
+        "id": "60e7b26b-6fcc-43b5-a4fb-912d179a1c8b",
+        "name": "Edit Fields2"
+      }
+    ],
+    "connections": {
+      "When clicking ‘Execute workflow’": {
+        "main": [
+          [
+            {
+              "node": "Edit Fields",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Edit Fields": {
+        "main": [
+          [
+            {
+              "node": "If",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "If": {
+        "main": [
+          [
+            {
+              "node": "Edit Fields1",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Edit Fields2",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate"
+    },
+    "staticData": null,
+    "meta": null,
+    "nodeGroups": [],
+    "pinData": {},
+    "versionId": "41bb3810-f66b-432c-8829-a4423c228c6d",
+    "activeVersionId": null,
+    "versionCounter": 24,
+    "triggerCount": 0,
+    "sourceWorkflowId": null,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2026-11-30T03:38:58.588Z",
+        "createdAt": "2026-11-30T03:38:58.588Z",
+        "role": "workflow:owner",
+        "workflowId": "dFF05YElNPdZ3cRK",
+        "projectId": "Qw5Wu9uBLxmk4hQj",
+        "project": {
+          "updatedAt": "2026-11-30T03:30:30.830Z",
+          "createdAt": "2026-11-30T03:23:18.341Z",
+          "id": "Qw5Wu9uBLxmk4hQj",
+          "name": "ratchapol longsum <lo.ratchapol_st@tni.ac.th>",
+          "type": "personal",
+          "icon": null,
+          "description": null,
+          "customTelemetryTags": [],
+          "creatorId": "01a48374-479e-4b70-a02f-abc09d24c5ff"
+        }
+      }
+    ],
+    "versionMetadata": {
+      "name": null,
+      "description": null
+    }
+  }
+]

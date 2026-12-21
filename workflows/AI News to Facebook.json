@@ -1,0 +1,378 @@
+{
+  "name": "AI News to Facebook",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "91222006-c92d-44f6-87b1-da52e0e8c39e",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://news.google.com/rss/search?q=AI&hl=th&gl=TH&ceid=TH:th",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "c40194ff-3f21-47f4-b1a9-8af218da37a2",
+      "name": "RSS Read"
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "cd99e81a-0e29-4261-b26c-629b6b4c471c",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "title"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "4c749f34-68c1-44c0-8b23-12a12fc7ae3a",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=เขียนโพสต์ Facebook สรุปข่าว AI ประจำวันที่ {{ $now.toFormat('dd/MM/yyyy') }}\nจากหัวข้อข่าวต่อไปนี้:\n{{ $json.title.join('\\n') }}",
+        "options": {
+          "systemMessage": "คุณคือแอดมินเพจที่เขียนโพสต์ Facebook ภาษาไทย\n1. ใช้เฉพาะข้อมูลจากหัวข้อข่าวที่ได้รับ ห้ามแต่งตัวเลข ชื่อ หรือเหตุการณ์เพิ่ม\n2. เลือก 3 ข่าวที่น่าสนใจที่สุด สรุปข่าวละ 1–2 ประโยค\n3. ท้ายแต่ละข่าวใส่ชื่อสำนักข่าวในวงเล็บ (ข้อความหลังเครื่องหมาย - ท้ายหัวข้อ)\n4. บรรทัดแรกเป็นหัวเรื่องสั้น บรรทัดท้ายเป็นคำถามชวนคุย\n5. ยาวไม่เกิน 800 ตัวอักษร แฮชแท็กไม่เกิน 3 อัน\n6. ตอบเป็นข้อความโพสต์อย่างเดียว ไม่มีคำอธิบายอื่น\n```[cite: 2, 21]"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        896,
+        0
+      ],
+      "id": "9a496f6d-e988-442f-be2d-6f5cb05b515c",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "temperature": 0.7
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        768,
+        208
+      ],
+      "id": "1194ce29-c44c-42db-adf7-384f5475a27b",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "7hfymFVhedexjPQM",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "0c9331de-39a6-493e-8650-af7e0a76867a",
+              "leftValue": "={{ $json.output.length }}",
+              "rightValue": 100,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "e429c6b2-2496-4310-9a59-f781c2a0dc81",
+              "leftValue": "={{ $json.output.length }}",
+              "rightValue": 1500,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1264,
+        0
+      ],
+      "id": "93fd77dd-eb19-42ed-b385-04c3418a66f4",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.cloudflare.com/client/v4/accounts/9a0b8b4fa96104359e7c31f561d8cd59/ai/run/@cf/black-forest-labs/flux-1-schnell",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"prompt\": \"Minimal flat illustration for a tech news post about artificial intelligence, clean background, soft colors, no text, no letters\",\n  \"steps\": 4\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1488,
+        -96
+      ],
+      "id": "384bdbf8-63e8-4b81-83ab-79df8b97dd20",
+      "name": "Generate Image",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "RaWg8vr8xSftU6JF",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "result.image",
+        "options": {
+          "fileName": "ai-image.jpg",
+          "mimeType": "image/jpeg"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        1712,
+        -96
+      ],
+      "id": "f120676e-e9b5-453e-b3d0-ae2a8b6e8714",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/repo/images/ai-{{ $now.toFormat('yyyyMMdd-HHmm') }}.jpg",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1936,
+        -96
+      ],
+      "id": "e1f935cb-2a89-4646-91eb-b2b0520e6f06",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v21.0/108268417274092/photos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "source",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "caption",
+              "value": "={{ $('AI Agent').item.json.output }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2160,
+        -96
+      ],
+      "id": "59638384-dfd1-45c0-a46f-b8a95fce5dff",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "TjAGgPZuIsslKfgE",
+          "name": "Query Auth account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "RSS Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Generate Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Image": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "888dc5a8-c4b2-48d9-b99b-42e988028293",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ef20bfc09a7d8711e8af15696b393c4a145248c91928db74aa532a6a7c2f1476"
+  },
+  "nodeGroups": [],
+  "id": "axQjQ0QSWSWTknMI",
+  "tags": []
+}
